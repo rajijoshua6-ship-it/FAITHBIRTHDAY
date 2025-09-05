@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spinning gift Wheel</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 500px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .wheel-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 0 auto 30px;
+        }
+
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+            border: 8px solid #333;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            transition: transform 4s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .segment {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            transform-origin: 100% 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        .segment:nth-child(1) {
+            background: #ff6b6b;
+            transform: rotate(0deg);
+        }
+
+        .segment:nth-child(2) {
+            background: #4ecdc4;
+            transform: rotate(72deg);
+        }
+
+        .segment:nth-child(3) {
+            background: #45b7d1;
+            transform: rotate(144deg);
+        }
+
+        .segment:nth-child(4) {
+            background: #f9ca24;
+            transform: rotate(216deg);
+            color: #333;
+        }
+
+        .segment:nth-child(5) {
+            background: #6c5ce7;
+            transform: rotate(288deg);
+        }
+
+        .segment-text {
+            transform: rotate(-36deg);
+            text-align: center;
+            width: 80px;
+        }
+
+        .pointer {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 25px solid #333;
+            z-index: 10;
+        }
+
+        .center-circle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 40px;
+            background: #333;
+            border-radius: 50%;
+            z-index: 5;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .spin-button {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .spin-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        .spin-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .message-area {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            min-height: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .spins-remaining {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .result {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .spinning {
+            animation: spin-wheel 4s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        @keyframes spin-wheel {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(1800deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>🎡 Gift Wheel</h1>
+        
+        <div class="wheel-container">
+            <div class="pointer"></div>
+            <div class="wheel" id="wheel">
+                <div class="segment">
+                    <div class="segment-text">Gift Box</div>
+                </div>
+                <div class="segment">
+                    <div class="segment-text">Stuff</div>
+                </div>
+                <div class="segment">
+                    <div class="segment-text">Try Again</div>
+                </div>
+                <div class="segment">
+                    <div class="segment-text">Marry Me</div>
+                </div>
+                <div class="segment">
+                    <div class="segment-text">Mystery Gift</div>
+                </div>
+            </div>
+            <div class="center-circle"></div>
+        </div>
+
+        <button class="spin-button" id="spinButton">Spin</button>
+
+        <div class="message-area">
+            <div class="spins-remaining" id="spinsRemaining">Spins remaining: 2</div>
+            <div class="result" id="result">Click "Spin" to start!</div>
+        </div>
+    </div>
+
+    <script>
+        // Game state
+        const options = ["Gift Box", "Stuff", "Try Again", "Marry Me", "Mystery Gift"];
+        let spinsRemaining = 2;
+        let isSpinning = false;
+
+        // DOM elements
+        const wheel = document.getElementById('wheel');
+        const spinButton = document.getElementById('spinButton');
+        const spinsRemainingElement = document.getElementById('spinsRemaining');
+        const resultElement = document.getElementById('result');
+
+        // Segment angles (each segment is 72 degrees)
+        const segmentAngles = [0, 72, 144, 216, 288];
+
+        function updateDisplay() {
+            spinsRemainingElement.textContent = `Spins remaining: ${spinsRemaining}`;
+            
+            if (spinsRemaining === 0) {
+                spinButton.disabled = true;
+                spinButton.textContent = 'No More Spins';
+            }
+        }
+
+        function getResultForSpin(spinNumber) {
+            if (spinNumber === 1) {
+                // First spin must be "Try Again"
+                return "Try Again";
+            } else {
+                // Second spin is random
+                return options[Math.floor(Math.random() * options.length)];
+            }
+        }
+
+        function getSegmentAngleForResult(result) {
+            const index = options.indexOf(result);
+            return segmentAngles[index];
+        }
+
+        function spin() {
+            if (isSpinning || spinsRemaining === 0) return;
+
+            isSpinning = true;
+            spinButton.disabled = true;
+
+            // Determine the result
+            const currentSpin = 3 - spinsRemaining; // 1 for first spin, 2 for second spin
+            const result = getResultForSpin(currentSpin);
+            
+            // Calculate the target angle
+            const targetSegmentAngle = getSegmentAngleForResult(result);
+            
+            // Add multiple full rotations plus the target angle
+            // We need to account for the pointer being at the top, so we adjust accordingly
+            const fullRotations = 5; // Number of full spins
+            const adjustmentAngle = 90; // Adjust for pointer position
+            const finalAngle = (fullRotations * 360) + (360 - targetSegmentAngle) - adjustmentAngle;
+
+            // Apply the rotation
+            wheel.style.transform = `rotate(${finalAngle}deg)`;
+
+            // Update game state after animation
+            setTimeout(() => {
+                spinsRemaining--;
+                resultElement.textContent = `Result: ${result}`;
+                updateDisplay();
+                isSpinning = false;
+                
+                if (spinsRemaining > 0) {
+                    spinButton.disabled = false;
+                }
+            }, 4000); // Match the CSS transition duration
+        }
+
+        // Event listeners
+        spinButton.addEventListener('click', spin);
+
+        // Initialize display
+        updateDisplay();
+    </script>
+</body>
+</html>
